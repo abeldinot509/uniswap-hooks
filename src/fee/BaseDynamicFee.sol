@@ -11,42 +11,46 @@ import {BeforeSwapDelta} from "v4-core/src/types/BeforeSwapDelta.sol";
 import {LPFeeLibrary} from "v4-core/src/libraries/LPFeeLibrary.sol";
 
 /**
- * @dev Base implementation for dynamic fees applied before swaps.
+ * @dev Base implementation to apply a dynamic fee via the PoolManager's {updateDynamicLPFee} function.
  *
  * _Available since v0.1.0_
  */
 abstract contract BaseDynamicFee is BaseHook {
+    /**
+     * @dev Set the pool manager.
+     */
     constructor(IPoolManager _poolManager) BaseHook(_poolManager) {}
 
-    function beforeSwap(
-        address sender,
-        PoolKey calldata key,
-        IPoolManager.SwapParams calldata params,
-        bytes calldata hookData
-    ) external virtual override returns (bytes4, BeforeSwapDelta, uint24) {
-        (bytes4 selector, BeforeSwapDelta delta, uint24 fee) = _beforeSwap(sender, key, params, hookData);
-        return (selector, delta, fee | LPFeeLibrary.OVERRIDE_FEE_FLAG);
+    /**
+     * @dev Returns a fee, denominated in hundredths of a percent, to be applied to the pool after it is initialized.
+     */
+    function _getFee(PoolKey calldata key) internal virtual returns (uint24);
+
+    /**
+     * @dev Set the fee after the pool is initialized.
+     */
+    function _afterInitialize(address, PoolKey calldata key, uint160, int24)
+        internal
+        virtual
+        override
+        returns (bytes4)
+    {
+        poolManager.updateDynamicLPFee(key, _getFee(key));
+        return BaseHook.afterInitialize.selector;
     }
 
-    function _beforeSwap(
-        address sender,
-        PoolKey calldata key,
-        IPoolManager.SwapParams calldata params,
-        bytes calldata hookData
-    ) internal virtual override returns (bytes4, BeforeSwapDelta, uint24) {
-        (bytes4 selector, BeforeSwapDelta delta, uint24 fee) = _beforeSwap(sender, key, params, hookData);
-        return (selector, delta, fee | LPFeeLibrary.OVERRIDE_FEE_FLAG);
-    }
-
+    /**
+     * @dev Set the hook permissions, specifically {afterInitialize}.
+     */
     function getHookPermissions() public pure virtual override returns (Hooks.Permissions memory) {
         return Hooks.Permissions({
             beforeInitialize: false,
-            afterInitialize: false,
+            afterInitialize: true,
             beforeAddLiquidity: false,
             afterAddLiquidity: false,
             beforeRemoveLiquidity: false,
             afterRemoveLiquidity: false,
-            beforeSwap: true,
+            beforeSwap: false,
             afterSwap: false,
             beforeDonate: false,
             afterDonate: false,
