@@ -7,7 +7,7 @@ const rules = [
   'event-name-capwords',
   'max-states-count',
   'explicit-types',
-  // 'func-name-mixedcase',
+  'func-name-mixedcase',
   'func-param-name-mixedcase',
   'imports-on-top',
   'modifier-name-mixedcase',
