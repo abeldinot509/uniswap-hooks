@@ -25,3 +25,4 @@ When requesting a new feature, include as many details as you can, especially ar
 If you would like to contribute code or documentation you may do so by forking the repository and submitting a pull request.
 
 Any non-trivial code contribution must be first discussed with the maintainers in an issue (see [Opening an issue](#opening-an-issue)). Only very minor changes are accepted without prior discussion.
+<!-- Auto-update: 2025-10-07T01:23:57.566810 -->
